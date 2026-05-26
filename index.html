@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mess Bill Tracker</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f8fafc; 
+            padding: 20px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 90vh;
+            margin: 0;
+        }
+        .app-container { 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); 
+            width: 100%;
+            max-width: 350px; 
+            text-align: center; 
+        }
+        h2 { color: #1e293b; margin-top: 0; margin-bottom: 20px; }
+        select, input, button { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 10px 0; 
+            border-radius: 8px; 
+            border: 1px solid #cbd5e1; 
+            font-size: 16px; 
+            box-sizing: border-box; 
+        }
+        button { 
+            background-color: #3b82f6; 
+            color: white; 
+            border: none; 
+            font-weight: bold; 
+            font-size: 18px;
+            cursor: pointer; 
+            transition: 0.2s;
+            margin-top: 15px;
+        }
+        button:hover { background-color: #2563eb; }
+        #statusMessage { 
+            margin-top: 15px; 
+            font-weight: bold; 
+            height: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <h2>🍔 Mess Bill Tracker</h2>
+        <form id="messForm">
+            <select name="name" id="name" required>
+                <option value="" disabled selected>Who is paying?</option>
+                <option value="Azar">Azar</option>
+                <option value="Asif">Asif</option>
+            </select>
+            
+            <input type="number" name="amount" id="amount" placeholder="Amount (SAR)" step="0.01" required>
+            
+            <button type="submit" id="submitBtn">Post to Sheet</button>
+        </form>
+        <div id="statusMessage"></div>
+    </div>
+
+    <script>
+        // Your NEW live Google Script URL is right here!
+        const scriptURL = 'https://script.google.com/macros/s/AKfycbz4OcxJw4DRDE3bGIa4b1j4fbVGXuqZYCliuz7IQN_13chvJvJbYqtPz7QK__R8x3k0EA/exec';
+        
+        const form = document.forms['messForm'];
+        const statusDiv = document.getElementById('statusMessage');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            
+            // Change button to show it's loading
+            submitBtn.innerText = "Posting... ⏳";
+            submitBtn.disabled = true;
+            statusDiv.innerText = "";
+            
+            // Send the data to Google Sheets
+            fetch(scriptURL, { method: 'POST', body: new FormData(form)})
+                .then(response => {
+                    statusDiv.innerText = "✅ Successfully added!";
+                    statusDiv.style.color = "#10b981"; // Green
+                    form.reset();
+                    submitBtn.innerText = "Post to Sheet";
+                    submitBtn.disabled = false;
+                    
+                    // Clear the success message after 3 seconds
+                    setTimeout(() => statusDiv.innerText = "", 3000);
+                })
+                .catch(error => {
+                    statusDiv.innerText = "❌ Error posting data!";
+                    statusDiv.style.color = "#ef4444"; // Red
+                    submitBtn.innerText = "Post to Sheet";
+                    submitBtn.disabled = false;
+                });
+        });
+    </script>
+</body>
+</html>
